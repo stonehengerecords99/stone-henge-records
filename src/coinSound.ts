@@ -1,10 +1,12 @@
 const SRC = "/audio/coin-toss.wav?v=3";
 
-let player: HTMLAudioElement | null = null;
+type InlineAudio = HTMLAudioElement & { playsInline: boolean };
+
+let player: InlineAudio | null = null;
 
 function getPlayer() {
   if (!player) {
-    player = new Audio(SRC);
+    player = new Audio(SRC) as InlineAudio;
     player.preload = "auto";
     player.playsInline = true;
   }
@@ -23,7 +25,7 @@ export function playCoinToss() {
   const run = audio.play();
   if (run) {
     void run.catch(() => {
-      const retry = new Audio(SRC);
+      const retry = new Audio(SRC) as InlineAudio;
       retry.playsInline = true;
       void retry.play();
     });
