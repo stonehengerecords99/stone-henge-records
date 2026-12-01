@@ -2,6 +2,7 @@ export type Artist = {
   slug: string;
   name: string;
   photo: string;
+  hero?: string;
   city: string;
   bio: string;
   spotifyUrl: string;
@@ -49,7 +50,8 @@ export const artists: Artist[] = [
   {
     slug: "funkhouzer",
     name: "FUNKHOUZER",
-    photo: "/images/artist-funkhouzer.jpg",
+    photo: "/images/artist-funkhouzer.jpg?v=2",
+    hero: "/images/artist-funkhouzer-hero.jpg?v=3",
     city: "",
     bio: "Rap, no extra packaging. Scar landed first. The follow-up did not wait around.",
     spotifyUrl: "https://open.spotify.com/artist/1elY5BsxBIK0Hd4ICj3iQA",
@@ -58,6 +60,7 @@ export const artists: Artist[] = [
     slug: "lanray-x",
     name: "Lanray X",
     photo: "/images/artist-lanray-x.jpg?v=2",
+    hero: "/images/artist-lanray-x-hero.jpg",
     city: "",
     bio: "Writer and vocalist. Albums when there is an album. Singles when there is not. Also on FUNKHOUZER's Scar.",
     spotifyUrl: "https://open.spotify.com/artist/6iPQFleeT6Qdk1yCtwUes7",
@@ -65,7 +68,8 @@ export const artists: Artist[] = [
   {
     slug: "sub-aether",
     name: "SUB AETHER",
-    photo: "/images/artist-sub-aether.jpg",
+    photo: "/images/artist-sub-aether.jpg?v=2",
+    hero: "/images/artist-sub-aether-hero.jpg",
     city: "",
     bio: "Two-track nights. Close To You, then Who Wants It?",
     spotifyUrl: "https://open.spotify.com/artist/4byDYae0do4o8Yec8vTXna",
@@ -73,10 +77,20 @@ export const artists: Artist[] = [
   {
     slug: "pearly-relic",
     name: "Pearly Relic",
-    photo: "/images/artist-pearly-relic.jpg",
+    photo: "/images/artist-pearly-relic.jpg?v=2",
+    hero: "/images/artist-pearly-relic-hero.jpg?v=4",
     city: "",
     bio: "Guitar records put out as singles. Waves through Lay Back... Relax.",
     spotifyUrl: "https://open.spotify.com/artist/76Xwwl9X7YLTiSTOfwWL8l",
+  },
+  {
+    slug: "vanity-poets",
+    name: "Vanity Poets",
+    photo: "/images/artist-vanity-poets.jpg",
+    hero: "/images/artist-vanity-poets-hero.jpg?v=3",
+    city: "",
+    bio: "Two-track single. Late For The Gig, then Rented Movies.",
+    spotifyUrl: "https://open.spotify.com/artist/7AOZ5sKM7OafFCkuzF3OPj",
   },
 ];
 
@@ -116,107 +130,6 @@ export const releases: Release[] = [
     price: "Buy",
     buyUrl: SHOP_URL,
     tracks: [{ title: "Dreaming", duration: 132 }],
-  },
-  {
-    id: "naughty-society",
-    title: "Naughty Society",
-    artistSlug: "lanray-x",
-    date: "2025-10-24",
-    cover: "/images/cover-naughty-society.jpg",
-    format: "album",
-    status: "out",
-    price: "Buy",
-    buyUrl: SHOP_URL,
-    tracks: [
-      { title: "Intro (feat. Mama Lanre)", duration: 43 },
-      { title: "Trybe Art", duration: 217 },
-      { title: "Best Version Of Us (feat. Hanna-Ruth)", duration: 162 },
-      { title: "What Isn't Mine (feat. Tom Officer)", duration: 195 },
-      { title: "Make Money", duration: 192 },
-      { title: "Base 19 (G WING)", duration: 169 },
-      { title: "Was It Worth It", duration: 241 },
-      { title: "Interlude", duration: 54 },
-      { title: "Knock The Hustle", duration: 175 },
-      { title: "Dive Into Your Pain (feat. Jasmin Jet)", duration: 300 },
-    ],
-  },
-  {
-    id: "usb",
-    title: "USB",
-    artistSlug: "lanray-x",
-    date: "2025-07-03",
-    cover: "/images/cover-usb.jpg",
-    format: "ep",
-    status: "out",
-    price: "Buy",
-    buyUrl: SHOP_URL,
-    tracks: [
-      { title: "Two Wrongs (feat. Jeanny)", duration: 250 },
-      { title: "Hierarchy", duration: 138 },
-      { title: "Bronson", duration: 74 },
-      { title: "Trial and Error (feat. Damon Grass)", duration: 168 },
-      { title: "Sobered Thoughts", duration: 150 },
-    ],
-  },
-  {
-    id: "crime-and-justice",
-    title: "Crime & Justice (feat. Lxnda)",
-    artistSlug: "lanray-x",
-    date: "2023-01-27",
-    cover: "/images/cover-crime-and-justice.jpg",
-    format: "single",
-    status: "out",
-    price: "Buy",
-    buyUrl: SHOP_URL,
-    tracks: [{ title: "Crime & Justice", duration: 185 }],
-  },
-  {
-    id: "art-galleries-through-my-pen",
-    title: "Art Galleries Through My Pen",
-    artistSlug: "lanray-x",
-    date: "2022-12-29",
-    cover: "/images/cover-art-galleries.jpg",
-    format: "ep",
-    status: "out",
-    price: "Buy",
-    buyUrl: SHOP_URL,
-    tracks: [
-      { title: "Jeje", duration: 238 },
-      { title: "Marina", duration: 217 },
-      { title: "Daylight", duration: 190 },
-      { title: "Side Piece", duration: 193 },
-      { title: "Luxury Sin", duration: 185 },
-      { title: "Back Side", duration: 228 },
-    ],
-  },
-  {
-    id: "wonder",
-    title: "Wonder",
-    artistSlug: "lanray-x",
-    date: "2021-09-15",
-    cover: "/images/cover-wonder.jpg",
-    format: "single",
-    status: "out",
-    price: "Buy",
-    buyUrl: SHOP_URL,
-    tracks: [{ title: "Wonder", duration: 220 }],
-  },
-  {
-    id: "step-it-up",
-    title: "Step It Up",
-    artistSlug: "lanray-x",
-    date: "2020-08-05",
-    cover: "/images/cover-step-it-up.jpg",
-    format: "ep",
-    status: "out",
-    price: "Buy",
-    buyUrl: SHOP_URL,
-    tracks: [
-      { title: "Omotola", duration: 168 },
-      { title: "GTLT ( YOU GET TO LIVE TWICE)", duration: 186 },
-      { title: "Fire", duration: 160 },
-      { title: "Menu For Murda", duration: 282 },
-    ],
   },
   {
     id: "who-wants-it",
@@ -296,6 +209,21 @@ export const releases: Release[] = [
     buyUrl: SHOP_URL,
     tracks: [{ title: "Waves", duration: 187 }],
   },
+  {
+    id: "rented-movies",
+    title: "Rented Movies",
+    artistSlug: "vanity-poets",
+    date: "2026-09-04",
+    cover: "/images/cover-rented-movies.jpg",
+    format: "single",
+    status: "out",
+    price: "Buy",
+    buyUrl: SHOP_URL,
+    tracks: [
+      { title: "Late For The Gig - Intro", duration: 45 },
+      { title: "Rented Movies", duration: 175 },
+    ],
+  },
 ];
 
 export const shows: Show[] = [
@@ -351,7 +279,7 @@ export const shows: Show[] = [
 
 export const tickerItems = [
   "NEW — FUNKHOUZER, why you a bitch? (feat. A. R. P.)",
-  "ALBUM — Lanray X, Naughty Society",
+  "NEW — Vanity Poets, Rented Movies",
   "NEW — Lanray X, Dreaming",
   "NEW — SUB AETHER, Who Wants It?",
   "NEW — Pearly Relic, Lay Back... Relax",

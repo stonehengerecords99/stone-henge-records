@@ -27,28 +27,35 @@ export function Artist() {
   const dates = showsFor(artist.slug);
 
   return (
-    <main className="page">
-      <p className="page-kicker">
-        <Link to="/artists">Artists</Link>
-      </p>
-      <h1 className="page-title">{artist.name}</h1>
-      <section className="artist-hero">
-        <img src={artist.photo} alt={artist.name} />
-        <div>
-          <p>{artist.bio}</p>
-          {artist.city ? <p className="meta">{artist.city}</p> : null}
-          <div className="artist-socials">
-            <SocialLink href={artist.spotifyUrl} label={`${artist.name} on Spotify`}>
-              <SpotifyIcon />
-            </SocialLink>
-            {artist.instagramUrl ? (
-              <SocialLink href={artist.instagramUrl} label={`${artist.name} on Instagram`}>
-                <InstagramIcon />
-              </SocialLink>
-            ) : null}
+    <main className={`page artist-page${artist.hero ? " has-hero" : ""}`}>
+      <div className="artist-masthead">
+        {artist.hero ? (
+          <div className="artist-masthead-bg" aria-hidden="true">
+            <img src={artist.hero} alt="" />
           </div>
-        </div>
-      </section>
+        ) : null}
+        <p className="page-kicker">
+          <Link to="/artists">Artists</Link>
+        </p>
+        <h1 className="page-title">{artist.name}</h1>
+        <section className="artist-hero">
+          <img src={artist.photo} alt={artist.name} />
+          <div>
+            <p>{artist.bio}</p>
+            {artist.city ? <p className="meta">{artist.city}</p> : null}
+            <div className="artist-socials">
+              <SocialLink href={artist.spotifyUrl} label={`${artist.name} on Spotify`}>
+                <SpotifyIcon />
+              </SocialLink>
+              {artist.instagramUrl ? (
+                <SocialLink href={artist.instagramUrl} label={`${artist.name} on Instagram`}>
+                  <InstagramIcon />
+                </SocialLink>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      </div>
 
       {discography.length > 0 && (
         <>

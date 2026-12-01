@@ -5,7 +5,6 @@ import { allowSmoothScroll } from "../smooth";
 const links = [
   { to: "/artists", label: "Artists" },
   { to: "/shop", label: "Shop" },
-  { to: "/shows", label: "Shows" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];
@@ -31,7 +30,7 @@ export function Chrome() {
       <header className="chrome">
         <Link className="mark" to="/" onClick={() => setOpen(false)}>
           <img src="/images/coin-mark.png?v=3" alt="" />
-          <span>Stone Henge</span>
+          <span>Stonehenge</span>
         </Link>
         <button className="menu-btn" type="button" onClick={() => setOpen(true)}>
           Menu

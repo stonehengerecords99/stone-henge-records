@@ -3,6 +3,7 @@
   --ink: #f3efe6;
   --ink-dim: #8c877c;
   --line: #262522;
+  --hover: #ffbe59;
   --font-display: "Bebas Neue", sans-serif;
   --font-body: "Inter Tight", sans-serif;
 }
@@ -34,6 +35,7 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 button {
@@ -42,6 +44,14 @@ button {
   background: none;
   border: none;
   cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+a:hover,
+a:focus-visible,
+button:hover,
+button:focus-visible {
+  color: var(--hover);
 }
 
 img {
@@ -145,7 +155,7 @@ img {
 
 .menu a:hover {
   letter-spacing: 0.08em;
-  color: #fff;
+  color: var(--hover);
 }
 
 .hero {
@@ -257,6 +267,12 @@ img {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--ink);
+  transition: color 0.2s ease, border-bottom-color 0.2s ease;
+}
+
+.billboard-head a:hover,
+.billboard-head a:focus-visible {
+  border-bottom-color: var(--hover);
 }
 
 .live-plate {
@@ -382,6 +398,13 @@ img {
   color: var(--ink-dim);
 }
 
+.live-dates a:hover em,
+.live-dates a:hover span,
+.live-dates a:focus-visible em,
+.live-dates a:focus-visible span {
+  color: var(--hover);
+}
+
 .live-dates-empty {
   padding: 18px 0;
   border-top: 1px solid var(--line);
@@ -491,6 +514,67 @@ img {
   min-height: 100vh;
 }
 
+.artist-page.has-hero,
+.about-page.has-hero {
+  padding-top: 0;
+}
+
+.artist-masthead {
+  position: relative;
+  margin: 0 -28px;
+  padding: 110px 28px 88px;
+}
+
+.artist-masthead-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.artist-masthead-bg img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  object-fit: unset;
+}
+
+.artist-masthead-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 7, 7, 0.42) 0%,
+    rgba(7, 7, 7, 0.18) 38%,
+    rgba(7, 7, 7, 0.55) 72%,
+    var(--bg) 100%
+  );
+}
+
+.artist-masthead > :not(.artist-masthead-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+.artist-page.has-hero .artist-hero {
+  margin-bottom: 0;
+}
+
+.about-page.has-hero .about-lead {
+  margin-bottom: 0;
+}
+
+.about-page.has-hero .artist-masthead-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
 .page-title {
   font-family: var(--font-display);
   font-size: clamp(64px, 14vw, 160px);
@@ -529,7 +613,7 @@ img {
 
 .artist-row:hover h2 {
   letter-spacing: 0.06em;
-  color: #fff;
+  color: var(--hover);
 }
 
 .artist-row span {
@@ -609,7 +693,7 @@ img {
 .social-icon:hover,
 .social-icon:focus-visible {
   opacity: 1;
-  color: #fff;
+  color: var(--hover);
 }
 
 .catalog {
@@ -656,7 +740,7 @@ img {
 
 .catalog-head:hover h2,
 .catalog-head:focus-visible h2 {
-  color: #fff;
+  color: var(--hover);
 }
 
 .catalog-head .meta {
@@ -718,6 +802,12 @@ img {
 
 .release-actions a {
   border-bottom: 1px solid var(--ink);
+  transition: color 0.2s ease, border-bottom-color 0.2s ease;
+}
+
+.release-actions a:hover,
+.release-actions a:focus-visible {
+  border-bottom-color: var(--hover);
 }
 
 .release-actions .social-icon {
@@ -794,6 +884,12 @@ img {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--ink);
+  transition: color 0.2s ease, border-bottom-color 0.2s ease;
+}
+
+.split-list .buy:hover,
+.split-list .buy:focus-visible {
+  border-bottom-color: var(--hover);
 }
 
 .split-list img {
@@ -813,6 +909,33 @@ img {
 
 .vinyl-grid-page {
   padding: 0;
+}
+
+.shop-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: -28px 0 40px;
+}
+
+.shop-filter button {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.shop-filter button.is-on {
+  color: var(--ink);
+}
+
+.shop-filter button:hover,
+.shop-filter button:focus-visible {
+  color: var(--hover);
+}
+
+.shop-filter-select {
+  display: none;
 }
 
 .vinyl-card {
@@ -974,6 +1097,13 @@ img {
   color: var(--ink-dim);
 }
 
+.vinyl-card:hover h3,
+.vinyl-card:hover p,
+.vinyl-card:focus-visible h3,
+.vinyl-card:focus-visible p {
+  color: var(--hover);
+}
+
 @keyframes spinThat {
   0% {
     transform: rotate(0deg);
@@ -1028,6 +1158,11 @@ img {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-dim);
+}
+
+.show-table a:hover .show-status,
+.show-table a:focus-visible .show-status {
+  color: var(--hover);
 }
 
 .about-lead {
@@ -1087,10 +1222,12 @@ img {
   font-size: clamp(36px, 6vw, 72px);
   line-height: 0.95;
   border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-bottom-color 0.2s ease;
 }
 
-.contact-block a:hover {
-  border-bottom-color: var(--ink);
+.contact-block a:hover,
+.contact-block a:focus-visible {
+  border-bottom-color: var(--hover);
 }
 
 .footer-note {
@@ -1139,6 +1276,11 @@ img {
   }
 
   .page {
+    padding: 96px 20px 64px;
+  }
+
+  .artist-masthead {
+    margin: 0 -20px;
     padding: 96px 20px 64px;
   }
 
@@ -1192,6 +1334,31 @@ img {
 
   .vinyl-grid-page {
     padding: 0 58px 0 0;
+  }
+
+  .shop-filter {
+    display: none;
+  }
+
+  .shop-filter-select {
+    display: block;
+    width: 100%;
+    margin: -12px 0 32px;
+    padding: 12px 28px 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    appearance: none;
+    background-color: transparent;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%23f3efe6' d='M1.2 1.2 6 6 10.8 1.2' stroke='%23f3efe6' stroke-width='1.4' fill='none'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 2px center;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color-scheme: dark;
   }
 
   .vinyl-card {
