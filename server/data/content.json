@@ -1,6 +1,18 @@
 {
   "settings": {
-    "shopUrl": "https://elasticstage.com/stonehengerecords"
+    "shopUrl": "https://elasticstage.com/stonehengerecords",
+    "shopOrder": [
+      "rented-movies",
+      "why-you-a-bitch",
+      "dreaming",
+      "who-wants-it",
+      "lay-back-relax",
+      "scar",
+      "close-to-you",
+      "hope-you-never-call",
+      "daywalker",
+      "waves"
+    ]
   },
   "siteImages": {
     "aboutHero": "/images/about-hero.jpg?v=2"
@@ -50,6 +62,15 @@
       "city": "",
       "bio": "Two-track single. Late For The Gig, then Rented Movies.",
       "spotifyUrl": "https://open.spotify.com/artist/7AOZ5sKM7OafFCkuzF3OPj"
+    },
+    {
+      "slug": "",
+      "name": "test",
+      "photo": "",
+      "hero": "",
+      "city": "",
+      "bio": "",
+      "spotifyUrl": ""
     }
   ],
   "releases": [
