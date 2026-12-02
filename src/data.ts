@@ -26,8 +26,91 @@ export type Release = {
   status: "out" | "soon";
   price: string;
   buyUrl: string;
+  /** Album/EP/single on Spotify (shop listen button uses this before artist link). */
+  spotifyUrl?: string;
   tracks: Track[];
+  /** When false, show on artist profile only (not Shop / vinyl). Default: in shop. */
+  inShop?: boolean;
 };
+
+/** Turn `www.spotify.com/...` into `https://…` so links are not treated as site paths. */
+export function normalizeExternalUrl(url: string) {
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith("//")) return `https:${trimmed}`;
+  if (!trimmed.startsWith("/")) return `https://${trimmed.replace(/^\/+/, "")}`;
+  return trimmed;
+}
+
+export function isSpotifyUrl(url: string) {
+  return /spotify\.com/i.test(url);
+}
+
+/** Spotify icon on a shop release — only this release’s link (no artist fallback). */
+export function releaseSpotifyUrl(release: Release) {
+  const href = normalizeExternalUrl(release.spotifyUrl ?? "");
+  if (!href || !isSpotifyUrl(href)) return "";
+  if (/^https?:\/\/((www|open)\.)?spotify\.com\/?$/i.test(href)) return "";
+  return href;
+}
+
+export function isShopRelease(release: Release) {
+  return release.inShop !== false;
+}
+
+export function releaseTitleKey(title: string) {
+  return slugify(title.trim());
+}
+
+/** One row per title on artist profiles; shop copy wins over profile-only. */
+export function releasesForArtistDisplay(releases: Release[], artistSlug: string) {
+  const forArtist = releases
+    .filter((release) => release.artistSlug === artistSlug)
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const picked = new Map<string, Release>();
+  for (const release of forArtist) {
+    const key = releaseTitleKey(release.title) || release.id;
+    const existing = picked.get(key);
+    if (!existing) {
+      picked.set(key, release);
+      continue;
+    }
+    if (isShopRelease(release) && !isShopRelease(existing)) {
+      picked.set(key, release);
+    }
+  }
+
+  return [...picked.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function findArtistReleaseDuplicate(
+  releases: Release[],
+  artistSlug: string,
+  title: string,
+) {
+  const key = releaseTitleKey(title);
+  if (!key) return undefined;
+  return releases.find(
+    (release) =>
+      release.artistSlug === artistSlug && releaseTitleKey(release.title) === key,
+  );
+}
+
+/** Drop profile-only rows when the same title is already in the shop for that artist. */
+export function dropRedundantProfileReleases(releases: Release[]) {
+  const shopKeys = new Set(
+    releases
+      .filter(isShopRelease)
+      .map((release) => `${release.artistSlug}:${releaseTitleKey(release.title)}`),
+  );
+  return releases.filter((release) => {
+    if (release.inShop !== false) return true;
+    const key = `${release.artistSlug}:${releaseTitleKey(release.title)}`;
+    return !shopKeys.has(key);
+  });
+}
 
 export type Show = {
   id: string;
@@ -120,5 +203,36 @@ export function normalizeArtistsForPublish(artists: Artist[]) {
   return withSlugs.map((artist, index) => ({
     ...artist,
     slug: uniqueArtistSlug(artist.slug, withSlugs, index),
+    spotifyUrl: normalizeExternalUrl(artist.spotifyUrl),
+    instagramUrl: artist.instagramUrl
+      ? normalizeExternalUrl(artist.instagramUrl)
+      : undefined,
   }));
+}
+
+/** Map a release/show artistSlug to the canonical slug after roster normalization. */
+export function remapToNormalizedArtistSlug(
+  slug: string,
+  draftArtists: Artist[],
+  normalizedArtists: Artist[],
+) {
+  if (!slug) {
+    return normalizedArtists[0]?.slug ?? "";
+  }
+  if (normalizedArtists.some((artist) => artist.slug === slug)) {
+    return slug;
+  }
+  for (let i = 0; i < draftArtists.length; i++) {
+    const draft = draftArtists[i];
+    const normalized = normalizedArtists[i];
+    if (!normalized) continue;
+    if (
+      draft.slug === slug ||
+      normalized.slug === slug ||
+      slugify(draft.name) === slug
+    ) {
+      return normalized.slug;
+    }
+  }
+  return slug;
 }

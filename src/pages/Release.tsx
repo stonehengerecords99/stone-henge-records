@@ -1,7 +1,7 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import { SocialLink, SpotifyIcon } from "../components/SocialIcons";
 import { useContent } from "../context/ContentContext";
-import { formatDate, formatDuration, formatNames } from "../data";
+import { formatDate, formatDuration, formatNames, releaseSpotifyUrl } from "../data";
 
 export function Release() {
   const { id } = useParams();
@@ -12,6 +12,8 @@ export function Release() {
   if (!release || !artist) {
     return <Navigate to="/shop" replace />;
   }
+
+  const spotifyHref = releaseSpotifyUrl(release);
 
   return (
     <main className="page">
@@ -34,9 +36,14 @@ export function Release() {
             <a className="buy" href={release.buyUrl} target="_blank" rel="noreferrer">
               Buy vinyl
             </a>
-            <SocialLink href={artist.spotifyUrl} label={`Listen to ${artist.name} on Spotify`}>
-              <SpotifyIcon />
-            </SocialLink>
+            {spotifyHref ? (
+              <SocialLink
+                href={spotifyHref}
+                label={`Listen to ${release.title} on Spotify`}
+              >
+                <SpotifyIcon />
+              </SocialLink>
+            ) : null}
           </div>
         </div>
       </section>

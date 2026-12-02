@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { normalizeExternalUrl } from "../data";
 
 type SocialLinkProps = {
   href: string;
@@ -7,10 +8,13 @@ type SocialLinkProps = {
 };
 
 export function SocialLink({ href, label, children }: SocialLinkProps) {
+  const safeHref = normalizeExternalUrl(href);
+  if (!safeHref) return null;
+
   return (
     <a
       className="social-icon"
-      href={href}
+      href={safeHref}
       target="_blank"
       rel="noreferrer"
       aria-label={label}

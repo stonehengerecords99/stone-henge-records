@@ -75,3 +75,21 @@ export async function uploadImage(file: File) {
     }),
   );
 }
+
+export async function importReleaseFromLink(url: string) {
+  return json<{
+    title: string;
+    date: string;
+    format: "album" | "ep" | "single";
+    tracks: { title: string; duration: number }[];
+    cover: string;
+    sourceName?: string;
+  }>(
+    await fetch("/api/admin/import-link", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    }),
+  );
+}

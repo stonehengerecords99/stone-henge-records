@@ -11,6 +11,7 @@ import {
   initAuthFromPassword,
   verifyAdminPassword,
 } from "./authStore.js";
+import { importReleaseFromLink } from "../shared/releaseLink.js";
 import { imageUploadFilename } from "../shared/uploadFilename.js";
 import { loadContent, saveContent } from "./contentStore.js";
 import type { Artist, Release, Show, SiteContent } from "./types.js";
@@ -165,6 +166,22 @@ app.put("/api/admin/content", requireAdmin, (req, res) => {
   };
   saveContent(toSave);
   res.json({ ok: true });
+});
+
+app.post("/api/admin/import-link", requireAdmin, async (req, res) => {
+  const url = typeof req.body?.url === "string" ? req.body.url.trim() : "";
+  if (!url) {
+    res.status(400).json({ error: "Paste a release link first." });
+    return;
+  }
+  try {
+    const result = await importReleaseFromLink(url);
+    res.json(result);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Import failed";
+    const status = message.includes("SPOTIFY_CLIENT_ID") ? 503 : 400;
+    res.status(status).json({ error: message });
+  }
 });
 
 app.post("/api/admin/upload", requireAdmin, (req, res, next) => {

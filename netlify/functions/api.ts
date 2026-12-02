@@ -11,6 +11,7 @@ import {
   CONTENT_REPO_PATH,
   UPLOADS_REPO_DIR,
 } from "../../shared/contentPath.js";
+import { importReleaseFromLink } from "../../shared/releaseLink.js";
 import { imageUploadFilename } from "../../shared/uploadFilename.js";
 import {
   getRepoFileText,
@@ -260,6 +261,22 @@ export const handler: Handler = async (event) => {
         "chore(content): update site from admin",
       );
       return jsonResponse(200, { ok: true, rebuildQueued: true });
+    }
+
+    if (path === "/api/admin/import-link" && method === "POST") {
+      const body = parseJsonBody(event) as { url?: string } | null;
+      const url = typeof body?.url === "string" ? body.url.trim() : "";
+      if (!url) {
+        return jsonResponse(400, { error: "Paste a release link first." });
+      }
+      try {
+        const result = await importReleaseFromLink(url);
+        return jsonResponse(200, result);
+      } catch (e) {
+        const message = e instanceof Error ? e.message : "Import failed";
+        const status = message.includes("SPOTIFY_CLIENT_ID") ? 503 : 400;
+        return jsonResponse(status, { error: message });
+      }
     }
 
     if (path === "/api/admin/upload" && method === "POST") {

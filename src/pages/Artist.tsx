@@ -12,6 +12,7 @@ import {
   formatDuration,
   formatNames,
   formatDateShort,
+  isShopRelease,
 } from "../data";
 
 export function Artist() {
@@ -83,31 +84,40 @@ export function Artist() {
           <p className="page-kicker">Records</p>
           <div className="catalog">
             {discography.map((release) => {
-              const showTracks = release.tracks.length > 1;
-              const singleLength =
-                !showTracks && release.tracks[0]
-                  ? formatDuration(release.tracks[0].duration)
-                  : null;
+              const trackList = release.tracks.filter((track) => track.title.trim());
+
+              const head = (
+                <>
+                  <span className="catalog-cover">
+                    <img src={release.cover} alt="" />
+                  </span>
+                  <div>
+                    <h2>{release.title}</h2>
+                    <p className="meta">
+                      {formatNames[release.format]}
+                      {" · "}
+                      {formatDate(release.date)}
+                      {trackList.length === 1
+                        ? ` · ${formatDuration(trackList[0].duration)}`
+                        : null}
+                      {!isShopRelease(release) ? " · Profile only" : null}
+                    </p>
+                  </div>
+                </>
+              );
 
               return (
                 <article key={release.id} className="catalog-item">
-                  <Link to={`/shop/${release.id}`} className="catalog-head">
-                    <span className="catalog-cover">
-                      <img src={release.cover} alt="" />
-                    </span>
-                    <div>
-                      <h2>{release.title}</h2>
-                      <p className="meta">
-                        {formatNames[release.format]}
-                        {" · "}
-                        {formatDate(release.date)}
-                        {singleLength ? ` · ${singleLength}` : null}
-                      </p>
-                    </div>
-                  </Link>
-                  {showTracks ? (
+                  {isShopRelease(release) ? (
+                    <Link to={`/shop/${release.id}`} className="catalog-head">
+                      {head}
+                    </Link>
+                  ) : (
+                    <div className="catalog-head catalog-head-static">{head}</div>
+                  )}
+                  {trackList.length > 0 ? (
                     <ol className="catalog-tracks">
-                      {release.tracks.map((track, index) => (
+                      {trackList.map((track, index) => (
                         <li key={`${release.id}-${track.title}-${index}`}>
                           <span>{String(index + 1).padStart(2, "0")}</span>
                           <strong>{track.title}</strong>

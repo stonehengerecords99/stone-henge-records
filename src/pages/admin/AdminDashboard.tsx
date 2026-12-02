@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { logout, saveContent, uploadImage } from "../../api/admin";
 import { useContent } from "../../context/ContentContext";
 import type { Artist, Release, Show, SiteContent } from "../../data";
 import {
+  dropRedundantProfileReleases,
+  isShopRelease,
   normalizeArtistsForPublish,
+  remapToNormalizedArtistSlug,
   slugify,
   uniqueArtistSlug,
 } from "../../data";
@@ -17,6 +20,8 @@ import { AdminSplitPanel } from "./AdminSplitPanel";
 import { AdminAccount } from "./AdminAccount";
 import { AdminShopOrder } from "./AdminShopOrder";
 import { ImageField } from "./ImageField";
+import { AdminReleaseTracks } from "./AdminReleaseTracks";
+import { AdminArtistDiscography } from "./AdminArtistDiscography";
 import { formatDate, formatNames } from "../../data";
 
 type Props = {
@@ -45,6 +50,7 @@ const emptyRelease = (shopUrl: string, artistSlug: string): Release => ({
   status: "out",
   price: "Buy",
   buyUrl: shopUrl,
+  spotifyUrl: "",
   tracks: [{ title: "", duration: 180 }],
 });
 
@@ -79,6 +85,11 @@ export function AdminDashboard({ onLogout }: Props) {
     }
   }, [content]);
 
+  const rosterArtists = useMemo(
+    () => normalizeArtistsForPublish(draft?.artists ?? []),
+    [draft?.artists],
+  );
+
   if (!draft) {
     return (
       <main className="page admin-page">
@@ -88,24 +99,42 @@ export function AdminDashboard({ onLogout }: Props) {
     );
   }
 
-  const artistSlugs = draft.artists.map((a) => a.slug).filter(Boolean);
-  const defaultArtist = artistSlugs[0] ?? "";
+  const preferredArtistSlug = () => {
+    if (selectedArtistIndex >= 0 && rosterArtists[selectedArtistIndex]?.slug) {
+      return rosterArtists[selectedArtistIndex].slug;
+    }
+    return rosterArtists[rosterArtists.length - 1]?.slug ?? "";
+  };
 
-  const shopSlugs = new Set(draft.releases.map((release) => release.artistSlug));
-  const shopRoster = draft.artists.filter((artist) => shopSlugs.has(artist.slug));
-
+  const shopCatalog = draft.releases.filter(isShopRelease);
   const orderedReleases = releasesInShopOrder(
-    draft.releases,
+    shopCatalog,
     draft.settings.shopOrder,
   );
+
+  const releaseArtistSlug = (artistSlug: string) =>
+    remapToNormalizedArtistSlug(artistSlug, draft.artists, rosterArtists);
 
   const visibleReleases =
     shopArtistFilter === ""
       ? orderedReleases
-      : orderedReleases.filter((release) => release.artistSlug === shopArtistFilter);
+      : orderedReleases.filter(
+          (release) => releaseArtistSlug(release.artistSlug) === shopArtistFilter,
+        );
 
-  const artistName = (slug: string) =>
-    draft.artists.find((artist) => artist.slug === slug)?.name ?? slug;
+  const artistName = (slug: string) => {
+    const roster = rosterArtists.find((artist) => artist.slug === slug);
+    if (roster) return roster.name;
+    const draftIndex = draft.artists.findIndex(
+      (artist, index) =>
+        artist.slug === slug ||
+        rosterArtists[index]?.slug === slug,
+    );
+    if (draftIndex >= 0) {
+      return draft.artists[draftIndex].name || rosterArtists[draftIndex]?.name || slug;
+    }
+    return slug;
+  };
 
   const setShopFilter = (slug: string) => {
     setShopArtistFilter(slug);
@@ -113,7 +142,7 @@ export function AdminDashboard({ onLogout }: Props) {
     const next =
       slug === ""
         ? ordered
-        : ordered.filter((release) => release.artistSlug === slug);
+        : ordered.filter((release) => releaseArtistSlug(release.artistSlug) === slug);
     setSelectedReleaseId(next[0]?.id ?? null);
   };
 
@@ -142,13 +171,35 @@ export function AdminDashboard({ onLogout }: Props) {
     setError("");
     setMessage("");
     try {
+      const artists = normalizeArtistsForPublish(draft.artists);
+      const releases = dropRedundantProfileReleases(
+        draft.releases.map((release) => ({
+          ...release,
+          artistSlug: remapToNormalizedArtistSlug(
+            release.artistSlug,
+            draft.artists,
+            artists,
+          ),
+        })),
+      );
+      const shows = sortShowsChronological(
+        draft.shows.map((show) => ({
+          ...show,
+          artistSlug: remapToNormalizedArtistSlug(
+            show.artistSlug,
+            draft.artists,
+            artists,
+          ),
+        })),
+      );
       const payload: SiteContent = {
         ...draft,
-        artists: normalizeArtistsForPublish(draft.artists),
-        shows: sortShowsChronological(draft.shows),
+        artists,
+        releases,
+        shows,
         settings: {
           ...draft.settings,
-          shopOrder: ensureShopOrder(draft.releases, draft.settings.shopOrder),
+          shopOrder: ensureShopOrder(releases, draft.settings.shopOrder),
         },
       };
       const result = await saveContent(payload);
@@ -178,6 +229,7 @@ export function AdminDashboard({ onLogout }: Props) {
       if (!prev) return prev;
       const artists = [...prev.artists];
       const current = artists[index];
+      const oldSlug = current.slug;
       let next = { ...current, ...patch };
       if (
         patch.name !== undefined &&
@@ -189,7 +241,23 @@ export function AdminDashboard({ onLogout }: Props) {
         };
       }
       artists[index] = next;
-      return { ...prev, artists };
+      const newSlug = artists[index].slug;
+      const slugChanged = Boolean(oldSlug && newSlug && oldSlug !== newSlug);
+      const releases = slugChanged
+        ? prev.releases.map((release) =>
+            release.artistSlug === oldSlug
+              ? { ...release, artistSlug: newSlug }
+              : release,
+          )
+        : prev.releases;
+      const shows = slugChanged
+        ? prev.shows.map((show) =>
+            show.artistSlug === oldSlug
+              ? { ...show, artistSlug: newSlug }
+              : show,
+          )
+        : prev.shows;
+      return { ...prev, artists, releases, shows };
     });
   };
 
@@ -201,6 +269,40 @@ export function AdminDashboard({ onLogout }: Props) {
       const releases = [...prev.releases];
       releases[index] = { ...releases[index], ...patch };
       return { ...prev, releases };
+    });
+  };
+
+  const addReleaseForArtist = (release: Release) => {
+    setDraft((prev) => {
+      if (!prev) return prev;
+      let id = slugify(release.id || release.title) || `release-${Date.now()}`;
+      const used = new Set(prev.releases.map((item) => item.id));
+      if (used.has(id)) {
+        let n = 2;
+        while (used.has(`${id}-${n}`)) n += 1;
+        id = `${id}-${n}`;
+      }
+      const artistSlug = releaseArtistSlug(release.artistSlug);
+      const inShop = release.inShop !== false;
+      const next: Release = {
+        ...release,
+        id,
+        artistSlug,
+        inShop,
+        buyUrl: inShop ? release.buyUrl || prev.settings.shopUrl : "",
+        price: inShop ? release.price || "Buy" : "",
+      };
+      const shopReleases = [...prev.releases, next].filter(isShopRelease);
+      return {
+        ...prev,
+        releases: [...prev.releases, next],
+        settings: {
+          ...prev.settings,
+          shopOrder: inShop
+            ? [...ensureShopOrder(shopReleases, prev.settings.shopOrder), id]
+            : prev.settings.shopOrder,
+        },
+      };
     });
   };
 
@@ -295,7 +397,17 @@ export function AdminDashboard({ onLogout }: Props) {
       if (!prev) return prev;
       const releases = [
         ...prev.releases,
-        { ...emptyRelease(prev.settings.shopUrl, defaultArtist), id },
+        {
+          ...emptyRelease(
+            prev.settings.shopUrl,
+            remapToNormalizedArtistSlug(
+              preferredArtistSlug(),
+              prev.artists,
+              normalizeArtistsForPublish(prev.artists),
+            ),
+          ),
+          id,
+        },
       ];
       return {
         ...prev,
@@ -316,7 +428,19 @@ export function AdminDashboard({ onLogout }: Props) {
       prev
         ? {
             ...prev,
-            shows: [...prev.shows, { ...emptyShow(defaultArtist), id }],
+            shows: [
+              ...prev.shows,
+              {
+                ...emptyShow(
+                  remapToNormalizedArtistSlug(
+                    preferredArtistSlug(),
+                    prev.artists,
+                    normalizeArtistsForPublish(prev.artists),
+                  ),
+                ),
+                id,
+              },
+            ],
           }
         : prev,
     );
@@ -501,6 +625,12 @@ export function AdminDashboard({ onLogout }: Props) {
                     }
                     onUpload={uploadImage}
                   />
+                  <AdminArtistDiscography
+                    artistName={selectedArtist.name}
+                    artistSlug={rosterArtists[selectedArtistIndex]?.slug ?? selectedArtist.slug}
+                    releases={draft.releases}
+                    onAddRelease={addReleaseForArtist}
+                  />
                 </article>
               ) : null
             }
@@ -540,14 +670,14 @@ export function AdminDashboard({ onLogout }: Props) {
               >
                 All
               </button>
-              {shopRoster.map((artist) => (
+              {rosterArtists.map((artist) => (
                 <button
                   key={artist.slug}
                   type="button"
                   className={shopArtistFilter === artist.slug ? "is-on" : undefined}
                   onClick={() => setShopFilter(artist.slug)}
                 >
-                  {artist.name}
+                  {artist.name || artist.slug}
                 </button>
               ))}
             </div>
@@ -558,9 +688,9 @@ export function AdminDashboard({ onLogout }: Props) {
               onChange={(event) => setShopFilter(event.target.value)}
             >
               <option value="">All artists</option>
-              {shopRoster.map((artist) => (
+              {rosterArtists.map((artist) => (
                 <option key={artist.slug} value={artist.slug}>
-                  {artist.name}
+                  {artist.name || artist.slug}
                 </option>
               ))}
             </select>
@@ -631,16 +761,16 @@ export function AdminDashboard({ onLogout }: Props) {
                     <label>
                       Artist
                       <select
-                        value={selectedRelease.artistSlug}
+                        value={releaseArtistSlug(selectedRelease.artistSlug)}
                         onChange={(e) =>
                           updateReleaseById(selectedRelease.id, {
                             artistSlug: e.target.value,
                           })
                         }
                       >
-                        {draft.artists.map((a) => (
-                          <option key={a.slug} value={a.slug}>
-                            {a.name}
+                        {rosterArtists.map((artist) => (
+                          <option key={artist.slug} value={artist.slug}>
+                            {artist.name || artist.slug}
                           </option>
                         ))}
                       </select>
@@ -709,6 +839,23 @@ export function AdminDashboard({ onLogout }: Props) {
                     onChange={(url) => updateReleaseById(selectedRelease.id, { cover: url })}
                     onUpload={uploadImage}
                   />
+                  <AdminReleaseTracks
+                    release={selectedRelease}
+                    onChange={(tracks) =>
+                      updateReleaseById(selectedRelease.id, { tracks })
+                    }
+                    onPatch={(patch) =>
+                      updateReleaseById(selectedRelease.id, patch)
+                    }
+                    onSuggestTitle={(title) => {
+                      if (!selectedRelease.title.trim()) {
+                        updateReleaseById(selectedRelease.id, { title });
+                      }
+                    }}
+                    onSuggestDate={(date) =>
+                      updateReleaseById(selectedRelease.id, { date })
+                    }
+                  />
                 </article>
               ) : null
             }
@@ -758,14 +905,14 @@ export function AdminDashboard({ onLogout }: Props) {
                     <label>
                       Artist
                       <select
-                        value={selectedShow.artistSlug}
+                        value={releaseArtistSlug(selectedShow.artistSlug)}
                         onChange={(e) =>
                           updateShow(selectedShowIndex, { artistSlug: e.target.value })
                         }
                       >
-                        {draft.artists.map((a) => (
-                          <option key={a.slug} value={a.slug}>
-                            {a.name}
+                        {rosterArtists.map((artist) => (
+                          <option key={artist.slug} value={artist.slug}>
+                            {artist.name || artist.slug}
                           </option>
                         ))}
                       </select>

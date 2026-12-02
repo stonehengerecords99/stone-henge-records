@@ -26,7 +26,9 @@ export type Release = {
   status: "out" | "soon";
   price: string;
   buyUrl: string;
+  spotifyUrl?: string;
   tracks: Track[];
+  inShop?: boolean;
 };
 
 export type Show = {

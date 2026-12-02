@@ -14,6 +14,11 @@ import type {
   SiteContent,
   SiteImages,
 } from "../data";
+import {
+  isShopRelease,
+  normalizeArtistsForPublish,
+  releasesForArtistDisplay,
+} from "../data";
 import { releasesInShopOrder, sortShowsChronological } from "../shopOrder";
 
 type ContentContextValue = {
@@ -69,7 +74,10 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     void reload();
   }, [reload]);
 
-  const artists = content?.artists ?? [];
+  const artists = useMemo(
+    () => normalizeArtistsForPublish(content?.artists ?? []),
+    [content?.artists],
+  );
   const releases = content?.releases ?? [];
   const shows = sortShowsChronological(content?.shows ?? []);
   const tickerItems = content?.tickerItems ?? [];
@@ -83,13 +91,13 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     const releaseById = (id: string) =>
       releases.find((release) => release.id === id);
 
-    const releasesFor = (slug: string) =>
-      releases
-        .filter((release) => release.artistSlug === slug)
-        .sort((a, b) => b.date.localeCompare(a.date));
+    const releasesFor = (slug: string) => releasesForArtistDisplay(releases, slug);
 
     const shopReleases = () =>
-      releasesInShopOrder(releases, content?.settings?.shopOrder);
+      releasesInShopOrder(
+        releases.filter(isShopRelease),
+        content?.settings?.shopOrder,
+      );
 
     const showsFor = (slug: string) =>
       shows.filter((show) => show.artistSlug === slug);

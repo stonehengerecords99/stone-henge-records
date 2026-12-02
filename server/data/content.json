@@ -11,7 +11,8 @@
       "close-to-you",
       "hope-you-never-call",
       "daywalker",
-      "waves"
+      "waves",
+      "test"
     ]
   },
   "siteImages": {
@@ -64,13 +65,13 @@
       "spotifyUrl": "https://open.spotify.com/artist/7AOZ5sKM7OafFCkuzF3OPj"
     },
     {
-      "slug": "",
+      "slug": "test",
       "name": "test",
-      "photo": "",
-      "hero": "",
+      "photo": "/uploads/1796173327356-Untitled-2.png",
+      "hero": "/uploads/1796173345316-fingerprint-ui.png",
       "city": "",
-      "bio": "",
-      "spotifyUrl": ""
+      "bio": "tes test test",
+      "spotifyUrl": "https://www.spotify.com"
     }
   ],
   "releases": [
@@ -255,6 +256,40 @@
           "duration": 175
         }
       ]
+    },
+    {
+      "id": "test",
+      "title": "TEST",
+      "artistSlug": "test",
+      "date": "2026-07-16",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27331e46a99a69e1cf0138bc1ff",
+      "format": "ep",
+      "status": "out",
+      "price": "Buy",
+      "buyUrl": "https://elasticstage.com/stonehengerecords",
+      "tracks": [
+        {
+          "title": "Disculpa BB",
+          "duration": 103
+        },
+        {
+          "title": "DAALE",
+          "duration": 164
+        },
+        {
+          "title": "2late",
+          "duration": 139
+        },
+        {
+          "title": "3horas",
+          "duration": 164
+        },
+        {
+          "title": "#YOLO",
+          "duration": 319
+        }
+      ],
+      "spotifyUrl": "https://open.spotify.com/album/4QpExkNMNpOydvI8Oh73Oq"
     }
   ],
   "shows": [

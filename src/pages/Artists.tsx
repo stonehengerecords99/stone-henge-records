@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useContent } from "../context/ContentContext";
-import { slugify } from "../data";
-
 function ArtistRowGhost({ photo }: { photo: string }) {
   const [hidden, setHidden] = useState(false);
   if (!photo || hidden) return null;
@@ -21,14 +19,12 @@ export function Artists() {
       <h1 className="page-title">Artists</h1>
       <div className="artist-list">
         {artists.map((artist, index) => {
-          const slug =
-            artist.slug || slugify(artist.name) || `artist-${index + 1}`;
-          const count = releasesFor(slug).length;
+          const count = releasesFor(artist.slug).length;
           const label = artist.name.trim() || "Untitled artist";
           return (
             <Link
-              key={`${slug}-${index}`}
-              to={`/artists/${slug}`}
+              key={`${artist.slug}-${index}`}
+              to={`/artists/${artist.slug}`}
               className="artist-row"
             >
               <h2>{label}</h2>

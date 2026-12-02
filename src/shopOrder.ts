@@ -1,10 +1,12 @@
 import type { Release, Show } from "./data";
+import { isShopRelease } from "./data";
 
 export function ensureShopOrder(
   releases: Release[],
   order: string[] | undefined,
 ): string[] {
-  const ids = new Set(releases.map((release) => release.id));
+  const shopReleases = releases.filter(isShopRelease);
+  const ids = new Set(shopReleases.map((release) => release.id));
   const seen = new Set<string>();
   const normalized: string[] = [];
 
@@ -15,7 +17,7 @@ export function ensureShopOrder(
     }
   }
 
-  const rest = releases
+  const rest = shopReleases
     .filter((release) => !seen.has(release.id))
     .sort((a, b) => b.date.localeCompare(a.date))
     .map((release) => release.id);
@@ -24,8 +26,9 @@ export function ensureShopOrder(
 }
 
 export function releasesInShopOrder(releases: Release[], order: string[] | undefined) {
-  const normalized = ensureShopOrder(releases, order);
-  const byId = new Map(releases.map((release) => [release.id, release]));
+  const shopReleases = releases.filter(isShopRelease);
+  const normalized = ensureShopOrder(shopReleases, order);
+  const byId = new Map(shopReleases.map((release) => [release.id, release]));
   return normalized
     .map((id) => byId.get(id))
     .filter((release): release is Release => release !== undefined);

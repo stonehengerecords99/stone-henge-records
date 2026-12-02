@@ -172,6 +172,38 @@
   text-transform: none;
 }
 
+.admin-page select,
+.admin-grid select {
+  padding: 12px 40px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background-color: #121212;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23e8e8e8' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+  appearance: none;
+  color: var(--ink);
+}
+
+.admin-page select:hover,
+.admin-grid select:hover {
+  border-color: #3a3a3a;
+  background-color: #181818;
+}
+
+.admin-page select option,
+.admin-grid select option {
+  background: #0a0a0a;
+  color: #f2f2f2;
+}
+
+.admin-page select option:checked,
+.admin-grid select option:checked {
+  background: #252525;
+  color: #fff;
+}
+
 .admin-form input:focus-visible,
 .admin-grid input:focus-visible,
 .admin-grid select:focus-visible,
@@ -308,6 +340,227 @@
   flex-shrink: 0;
   object-fit: cover;
   border: 1px solid var(--line);
+}
+
+.admin-artist-discography {
+  margin-top: 28px;
+}
+
+.admin-discography-list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.admin-discography-list li {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-discography-list strong {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.admin-discography-list span {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.admin-tracks {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-tracks-kicker {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.admin-tracks-hint {
+  margin: 0 0 18px;
+  max-width: 52ch;
+  line-height: 1.5;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.admin-tracklist-import {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.admin-tracklist-paste {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.admin-tracklist-paste textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: #121212;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  resize: vertical;
+}
+
+.admin-tracklist-paste textarea:focus-visible {
+  outline: none;
+  border-color: var(--hover);
+}
+
+.admin-tracklist-mb,
+.admin-tracklist-spotify {
+  margin-top: 4px;
+}
+
+.admin-artist-profile-fields {
+  margin-bottom: 8px;
+}
+
+.admin-tracks-import-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.admin-tracks-import-field {
+  flex: 1 1 min(100%, 320px);
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.admin-tracks-import-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #121212;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.admin-tracks-import-field input:focus-visible {
+  outline: none;
+  border-color: var(--hover);
+}
+
+.admin-tracks-import-btn {
+  flex-shrink: 0;
+  margin-bottom: 2px;
+}
+
+.admin-track-list {
+  list-style: none;
+  margin: 20px 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.admin-track-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 5.5rem auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-track-num {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-dim);
+}
+
+.admin-track-row input {
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.admin-track-duration {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .admin-track-row {
+    grid-template-columns: 2rem 1fr;
+    grid-template-areas:
+      "num title"
+      ". duration"
+      ". remove";
+  }
+
+  .admin-track-num {
+    grid-area: num;
+  }
+
+  .admin-track-row label:first-of-type {
+    grid-area: title;
+  }
+
+  .admin-track-row label:last-of-type {
+    grid-area: duration;
+  }
+
+  .admin-track-row .admin-link-button {
+    grid-area: remove;
+    justify-self: start;
+  }
 }
 
 .admin-thumb-missing {
@@ -462,7 +715,17 @@
 }
 
 .admin-shop-filter-select.shop-filter-select {
+  display: block;
   margin: 0;
+  max-width: 280px;
+  padding: 12px 40px 12px 14px;
+  border: 1px solid var(--line);
+  background-color: #121212;
+  color: var(--ink);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  appearance: none;
+  cursor: pointer;
 }
 
 .admin-panel-fill {
