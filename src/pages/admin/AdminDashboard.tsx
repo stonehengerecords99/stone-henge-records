@@ -146,9 +146,16 @@ export function AdminDashboard({ onLogout }: Props) {
           shopOrder: ensureShopOrder(draft.releases, draft.settings.shopOrder),
         },
       };
-      await saveContent(payload);
-      await reload();
-      setMessage("Saved. Visitors will see these updates on refresh.");
+      const result = await saveContent(payload);
+      setDraft(payload);
+      if (result.rebuildQueued) {
+        setMessage(
+          "Saved to GitHub. Netlify is rebuilding the live site — changes usually show in 1–3 minutes.",
+        );
+      } else {
+        await reload();
+        setMessage("Saved. Visitors will see these updates on refresh.");
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Save failed");
     } finally {

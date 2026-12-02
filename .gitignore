@@ -4,7 +4,6 @@ __pycache__/
 *.pyc
 server/uploads/*
 !server/uploads/.gitkeep
-server/data/auth.json
 .DS_Store
 .env
 .env.*

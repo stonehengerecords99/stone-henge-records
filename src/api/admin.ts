@@ -54,7 +54,7 @@ export async function logout() {
 }
 
 export async function saveContent(content: SiteContent) {
-  return json<{ ok: boolean }>(
+  return json<{ ok: boolean; rebuildQueued?: boolean }>(
     await fetch("/api/admin/content", {
       method: "PUT",
       credentials: "include",

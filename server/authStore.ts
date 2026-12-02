@@ -1,38 +1,20 @@
-import crypto from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  createAuthRecord,
+  type AuthRecord,
+  verifyAdminPassword as verify,
+} from "../shared/auth.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(__dirname, "data");
 const authPath = path.join(dataDir, "auth.json");
 
-type AuthRecord = {
-  salt: string;
-  hash: string;
-};
-
 function ensureDataDir() {
   if (!existsSync(dataDir)) {
     mkdirSync(dataDir, { recursive: true });
   }
-}
-
-function hashPassword(password: string, salt: string) {
-  return crypto.scryptSync(password, salt, 64).toString("hex");
-}
-
-function timingSafeEqual(a: string, b: string) {
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
-
-export function createAuthRecord(password: string): AuthRecord {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const hash = hashPassword(password, salt);
-  return { salt, hash };
 }
 
 export function loadAuthRecord(): AuthRecord {
@@ -57,9 +39,7 @@ export function initAuthFromPassword(password: string) {
 }
 
 export function verifyAdminPassword(password: string) {
-  const record = loadAuthRecord();
-  const hash = hashPassword(password, record.salt);
-  return timingSafeEqual(hash, record.hash);
+  return verify(password, loadAuthRecord());
 }
 
 export function changeAdminPassword(current: string, next: string) {
@@ -72,3 +52,5 @@ export function changeAdminPassword(current: string, next: string) {
   saveAuthRecord(createAuthRecord(next));
   return { ok: true as const };
 }
+
+export { createAuthRecord };
