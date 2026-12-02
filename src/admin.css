@@ -310,6 +310,19 @@
   border: 1px solid var(--line);
 }
 
+.admin-thumb-missing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ink-dim);
+  object-fit: unset;
+}
+
 .admin-upload {
   display: inline-block;
   padding: 0 0 4px;
@@ -456,6 +469,14 @@
   display: flex;
   flex-direction: column;
   gap: 0;
+  min-height: 0;
+}
+
+.admin-panel-fill .admin-layout {
+  flex: 1;
+  min-height: 0;
+  height: min(72vh, 780px);
+  max-height: min(72vh, 780px);
 }
 
 .admin-layout {

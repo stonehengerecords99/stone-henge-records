@@ -10,6 +10,7 @@ type Props = {
 export function ImageField({ label, value, onChange, onUpload }: Props) {
   const [busy, setBusy] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [previewFailed, setPreviewFailed] = useState(false);
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
@@ -17,6 +18,7 @@ export function ImageField({ label, value, onChange, onUpload }: Props) {
     setUploadError("");
     try {
       const { url } = await onUpload(file);
+      setPreviewFailed(false);
       onChange(url);
     } catch (e) {
       setUploadError(e instanceof Error ? e.message : "Upload failed");
@@ -31,12 +33,26 @@ export function ImageField({ label, value, onChange, onUpload }: Props) {
         {label}
         <input
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            setPreviewFailed(false);
+            onChange(e.target.value);
+          }}
           placeholder="/images/… or /uploads/…"
         />
       </label>
       <div className="admin-image-row">
-        {value ? <img src={value} alt="" className="admin-thumb" /> : null}
+        {value && !previewFailed ? (
+          <img
+            src={value}
+            alt=""
+            className="admin-thumb"
+            onError={() => setPreviewFailed(true)}
+          />
+        ) : value && previewFailed ? (
+          <span className="admin-thumb admin-thumb-missing" role="img" aria-label="Image failed to load">
+            Broken link
+          </span>
+        ) : null}
         <label className="admin-upload">
           <input
             type="file"

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ShowStatus } from "../components/ShowStatus";
 import {
@@ -17,6 +18,8 @@ export function Artist() {
   const { slug } = useParams();
   const { artistBySlug, releasesFor, showsFor } = useContent();
   const artist = slug ? artistBySlug(slug) : undefined;
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const [heroFailed, setHeroFailed] = useState(false);
 
   if (!artist) {
     return <Navigate to="/artists" replace />;
@@ -24,28 +27,47 @@ export function Artist() {
 
   const discography = releasesFor(artist.slug);
   const dates = showsFor(artist.slug);
+  const showPhoto = Boolean(artist.photo) && !photoFailed;
+  const showHero = Boolean(artist.hero) && !heroFailed;
 
   return (
-    <main className={`page artist-page${artist.hero ? " has-hero" : ""}`}>
+    <main className={`page artist-page${showHero ? " has-hero" : ""}`}>
       <div className="artist-masthead">
-        {artist.hero ? (
+        {showHero ? (
           <div className="artist-masthead-bg" aria-hidden="true">
-            <img src={artist.hero} alt="" />
+            <img
+              src={artist.hero}
+              alt=""
+              onError={() => setHeroFailed(true)}
+            />
           </div>
         ) : null}
         <p className="page-kicker">
           <Link to="/artists">Artists</Link>
         </p>
-        <h1 className="page-title">{artist.name}</h1>
+        <h1 className="page-title">{artist.name.trim() || "Untitled artist"}</h1>
         <section className="artist-hero">
-          <img src={artist.photo} alt={artist.name} />
+          {showPhoto ? (
+            <img
+              src={artist.photo}
+              alt={artist.name}
+              onError={() => setPhotoFailed(true)}
+            />
+          ) : (
+            <div className="artist-photo-placeholder" aria-hidden="true" />
+          )}
           <div>
-            <p>{artist.bio}</p>
+            {artist.bio ? <p>{artist.bio}</p> : null}
             {artist.city ? <p className="meta">{artist.city}</p> : null}
             <div className="artist-socials">
-              <SocialLink href={artist.spotifyUrl} label={`${artist.name} on Spotify`}>
-                <SpotifyIcon />
-              </SocialLink>
+              {artist.spotifyUrl ? (
+                <SocialLink
+                  href={artist.spotifyUrl}
+                  label={`${artist.name} on Spotify`}
+                >
+                  <SpotifyIcon />
+                </SocialLink>
+              ) : null}
               {artist.instagramUrl ? (
                 <SocialLink href={artist.instagramUrl} label={`${artist.name} on Instagram`}>
                   <InstagramIcon />

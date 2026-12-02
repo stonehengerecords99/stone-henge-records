@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 export type AdminListItem = {
   id: string;
@@ -17,6 +17,18 @@ type Props = {
   emptyList?: ReactNode;
   emptyDetail?: ReactNode;
 };
+
+function ListThumb({ src }: { src?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return <span className="admin-list-thumb admin-list-thumb-empty" aria-hidden="true" />;
+  }
+  return (
+    <span className="admin-list-thumb">
+      <img src={src} alt="" onError={() => setFailed(true)} />
+    </span>
+  );
+}
 
 export function AdminSplitPanel({
   items,
@@ -41,13 +53,7 @@ export function AdminSplitPanel({
                 className={`admin-list-item${selectedId === item.id ? " is-selected" : ""}`}
                 onClick={() => onSelect(item.id)}
               >
-                {item.thumb ? (
-                  <span className="admin-list-thumb">
-                    <img src={item.thumb} alt="" />
-                  </span>
-                ) : (
-                  <span className="admin-list-thumb admin-list-thumb-empty" aria-hidden="true" />
-                )}
+                <ListThumb src={item.thumb} />
                 <span className="admin-list-copy">
                   <strong>{item.title}</strong>
                   {item.subtitle ? <span>{item.subtitle}</span> : null}

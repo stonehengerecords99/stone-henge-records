@@ -670,6 +670,13 @@ img {
   opacity: 1;
 }
 
+.artist-photo-placeholder {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: #101010;
+  border: 1px solid var(--line);
+}
+
 .artist-hero {
   display: grid;
   grid-template-columns: minmax(220px, 340px) 1fr;

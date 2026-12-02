@@ -11,6 +11,7 @@ import {
   CONTENT_REPO_PATH,
   UPLOADS_REPO_DIR,
 } from "../../shared/contentPath.js";
+import { imageUploadFilename } from "../../shared/uploadFilename.js";
 import {
   getRepoFileText,
   putRepoFileBinary,
@@ -130,13 +131,9 @@ async function parseMultipartImage(event: HandlerEvent) {
         file.on("end", () => {
           found = true;
           const buffer = Buffer.concat(chunks);
-          const ext = pathExt(info.filename) || ".jpg";
-          const safe = (info.filename || "image")
-            .replace(/[^a-zA-Z0-9._-]+/g, "-")
-            .slice(0, 60);
           resolve({
             buffer,
-            filename: `${Date.now()}-${safe}${ext}`,
+            filename: imageUploadFilename(info.filename || "image"),
             mime,
           });
         });
@@ -152,12 +149,6 @@ async function parseMultipartImage(event: HandlerEvent) {
       bb.end(body);
     },
   );
-}
-
-function pathExt(name: string) {
-  const i = name.lastIndexOf(".");
-  if (i < 0) return "";
-  return name.slice(i).toLowerCase();
 }
 
 export const handler: Handler = async (event) => {

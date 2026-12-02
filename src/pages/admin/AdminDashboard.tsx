@@ -3,7 +3,11 @@ import { Link } from "react-router-dom";
 import { logout, saveContent, uploadImage } from "../../api/admin";
 import { useContent } from "../../context/ContentContext";
 import type { Artist, Release, Show, SiteContent } from "../../data";
-import { slugify } from "../../data";
+import {
+  normalizeArtistsForPublish,
+  slugify,
+  uniqueArtistSlug,
+} from "../../data";
 import {
   ensureShopOrder,
   releasesInShopOrder,
@@ -140,6 +144,7 @@ export function AdminDashboard({ onLogout }: Props) {
     try {
       const payload: SiteContent = {
         ...draft,
+        artists: normalizeArtistsForPublish(draft.artists),
         shows: sortShowsChronological(draft.shows),
         settings: {
           ...draft.settings,
@@ -172,7 +177,18 @@ export function AdminDashboard({ onLogout }: Props) {
     setDraft((prev) => {
       if (!prev) return prev;
       const artists = [...prev.artists];
-      artists[index] = { ...artists[index], ...patch };
+      const current = artists[index];
+      let next = { ...current, ...patch };
+      if (
+        patch.name !== undefined &&
+        (!current.slug.trim() || /^new-artist-\d+$/.test(current.slug))
+      ) {
+        next = {
+          ...next,
+          slug: uniqueArtistSlug(patch.name || current.slug, artists, index),
+        };
+      }
+      artists[index] = next;
       return { ...prev, artists };
     });
   };
@@ -252,7 +268,22 @@ export function AdminDashboard({ onLogout }: Props) {
   const addArtist = () => {
     const nextIndex = draft.artists.length;
     setDraft((prev) =>
-      prev ? { ...prev, artists: [...prev.artists, emptyArtist()] } : prev,
+      prev
+        ? {
+            ...prev,
+            artists: [
+              ...prev.artists,
+              {
+                ...emptyArtist(),
+                slug: uniqueArtistSlug(
+                  `new-artist-${nextIndex + 1}`,
+                  prev.artists,
+                  nextIndex,
+                ),
+              },
+            ],
+          }
+        : prev,
     );
     setTab("artists");
     setSelectedArtistKey(artistKey(nextIndex));

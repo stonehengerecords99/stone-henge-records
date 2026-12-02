@@ -11,6 +11,7 @@ import {
   initAuthFromPassword,
   verifyAdminPassword,
 } from "./authStore.js";
+import { imageUploadFilename } from "../shared/uploadFilename.js";
 import { loadContent, saveContent } from "./contentStore.js";
 import type { Artist, Release, Show, SiteContent } from "./types.js";
 
@@ -75,11 +76,7 @@ function requireAdmin(
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadsDir),
   filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase() || ".jpg";
-    const safe = file.originalname
-      .replace(/[^a-zA-Z0-9._-]+/g, "-")
-      .slice(0, 60);
-    cb(null, `${Date.now()}-${safe}${ext}`);
+    cb(null, imageUploadFilename(file.originalname));
   },
 });
 

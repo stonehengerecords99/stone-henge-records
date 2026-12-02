@@ -90,3 +90,35 @@ export function slugify(value: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+export function uniqueArtistSlug(
+  preferred: string,
+  artists: Artist[],
+  selfIndex: number,
+) {
+  const base = slugify(preferred) || `artist-${selfIndex + 1}`;
+  const used = new Set(
+    artists
+      .map((artist, index) => (index === selfIndex ? "" : artist.slug))
+      .filter(Boolean),
+  );
+  if (!used.has(base)) return base;
+  let n = 2;
+  while (used.has(`${base}-${n}`)) n += 1;
+  return `${base}-${n}`;
+}
+
+export function normalizeArtistsForPublish(artists: Artist[]) {
+  const withSlugs = artists.map((artist, index) => ({
+    ...artist,
+    slug: uniqueArtistSlug(
+      artist.slug || artist.name || `artist-${index + 1}`,
+      artists,
+      index,
+    ),
+  }));
+  return withSlugs.map((artist, index) => ({
+    ...artist,
+    slug: uniqueArtistSlug(artist.slug, withSlugs, index),
+  }));
+}
