@@ -62,15 +62,6 @@
       "city": "",
       "bio": "Two-track single. Late For The Gig, then Rented Movies.",
       "spotifyUrl": "https://open.spotify.com/artist/7AOZ5sKM7OafFCkuzF3OPj"
-    },
-    {
-      "slug": "test",
-      "name": "test",
-      "photo": "/uploads/1796173327356-Untitled-2.png",
-      "hero": "/uploads/1796173345316-fingerprint-ui.png",
-      "city": "",
-      "bio": "tes test test",
-      "spotifyUrl": "https://www.spotify.com"
     }
   ],
   "releases": [
