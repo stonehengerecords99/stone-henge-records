@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { ShowStatus } from "../components/ShowStatus";
-import { artistBySlug, formatDate, shows } from "../data";
+import { useContent } from "../context/ContentContext";
+import { formatDate } from "../data";
 
 export function Shows() {
+  const { shows, artistBySlug } = useContent();
   return (
     <main className="page">
       <p className="page-kicker">On the road</p>

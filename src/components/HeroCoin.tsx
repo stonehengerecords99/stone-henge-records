@@ -29,8 +29,38 @@ export function HeroCoin() {
     host.appendChild(renderer.domElement);
 
     const loader = new THREE.TextureLoader();
+    const started = performance.now();
+    let pendingMaps = 2;
+    let revealed = false;
+    let revealTimer = 0;
+    let failSafe = 0;
+
+    const finishReveal = (event?: TransitionEvent) => {
+      if (event && event.propertyName !== "filter") return;
+      host.classList.remove("is-rising", "is-sharp");
+      host.removeEventListener("transitionend", finishReveal);
+    };
+
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      window.clearTimeout(failSafe);
+      const wait = Math.max(0, 2200 - (performance.now() - started));
+      revealTimer = window.setTimeout(() => {
+        host.classList.add("is-sharp");
+        host.addEventListener("transitionend", finishReveal);
+      }, wait);
+    };
+
+    failSafe = window.setTimeout(reveal, 4200);
+
+    const noteMap = () => {
+      pendingMaps -= 1;
+      if (pendingMaps <= 0) reveal();
+    };
+
     const loadNormal = (url: string) => {
-      const map = loader.load(url);
+      const map = loader.load(url, noteMap, undefined, noteMap);
       map.colorSpace = THREE.NoColorSpace;
       map.anisotropy = renderer.capabilities.getMaxAnisotropy();
       map.generateMipmaps = true;
@@ -38,7 +68,7 @@ export function HeroCoin() {
       map.magFilter = THREE.LinearFilter;
       return map;
     };
-    const normalMap = loadNormal("/images/coin-normal.png?v=20");
+    const normalMap = loadNormal("/images/coin-normal.png?v=22");
     const backMap = loadNormal("/images/coin-back-normal.png?v=1");
 
     const face = new THREE.MeshPhysicalMaterial({
@@ -382,6 +412,9 @@ export function HeroCoin() {
     frame = requestAnimationFrame(tick);
 
     return () => {
+      window.clearTimeout(revealTimer);
+      window.clearTimeout(failSafe);
+      host.removeEventListener("transitionend", finishReveal);
       host.removeEventListener("click", onClick);
       host.removeEventListener("keydown", onKey);
       window.removeEventListener("pointermove", onPointer);
@@ -409,7 +442,7 @@ export function HeroCoin() {
 
   return (
     <div
-      className="hero-coin"
+      className="hero-coin is-rising"
       ref={hostRef}
       role="button"
       tabIndex={0}

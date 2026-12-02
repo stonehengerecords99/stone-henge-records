@@ -5,6 +5,7 @@ import { allowSmoothScroll } from "../smooth";
 const links = [
   { to: "/artists", label: "Artists" },
   { to: "/shop", label: "Shop" },
+  { to: "/shows", label: "Shows" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];

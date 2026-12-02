@@ -5,18 +5,17 @@ import {
   SocialLink,
   SpotifyIcon,
 } from "../components/SocialIcons";
+import { useContent } from "../context/ContentContext";
 import {
-  artistBySlug,
   formatDate,
   formatDuration,
   formatNames,
-  releasesFor,
-  showsFor,
   formatDateShort,
 } from "../data";
 
 export function Artist() {
   const { slug } = useParams();
+  const { artistBySlug, releasesFor, showsFor } = useContent();
   const artist = slug ? artistBySlug(slug) : undefined;
 
   if (!artist) {

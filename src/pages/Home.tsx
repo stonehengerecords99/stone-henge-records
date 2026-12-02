@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import { Billboard } from "../components/Billboard";
 import { HeroCoin } from "../components/HeroCoin";
-import { tickerItems } from "../data";
+import { useContent } from "../context/ContentContext";
 
 export function Home() {
+  const { tickerItems } = useContent();
   const heroRef = useRef<HTMLElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 

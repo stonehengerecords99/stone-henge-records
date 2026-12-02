@@ -184,6 +184,15 @@ img {
   cursor: pointer;
 }
 
+.hero-coin.is-rising {
+  filter: blur(clamp(14px, 2.4vw, 22px));
+}
+
+.hero-coin.is-sharp {
+  filter: blur(0);
+  transition: filter 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .hero-coin canvas {
   display: block;
   background: transparent;
@@ -531,6 +540,7 @@ img {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  isolation: isolate;
 }
 
 .artist-masthead-bg img {
@@ -542,10 +552,24 @@ img {
   object-fit: unset;
 }
 
+.artist-page.has-hero .artist-masthead-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.55;
+  mix-blend-mode: overlay;
+  background-image: url("/images/grain-tile.png");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
 .artist-masthead-bg::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: linear-gradient(
     to bottom,
     rgba(7, 7, 7, 0.42) 0%,
@@ -1475,4 +1499,58 @@ img {
     font-size: clamp(22px, 6vw, 32px);
     margin-bottom: 48px;
   }
+}
+
+.site-status {
+  position: fixed;
+  top: 72px;
+  left: 28px;
+  z-index: 35;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  pointer-events: none;
+}
+
+.site-banner {
+  margin: 88px 28px 0;
+  max-width: 40rem;
+  padding: 20px 0 24px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+
+.site-banner-retry {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.site-banner-retry:hover,
+.site-banner-retry:focus-visible {
+  color: var(--hover);
+  border-bottom-color: var(--hover);
+}
+
+.site-banner-hint {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.site-banner code {
+  font-size: 0.95em;
+  color: var(--ink);
 }

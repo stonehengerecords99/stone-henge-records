@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { artists, releasesFor } from "../data";
+import { useContent } from "../context/ContentContext";
 
 export function Artists() {
+  const { artists, releasesFor } = useContent();
   return (
     <main className="page">
       <p className="page-kicker">Roster</p>

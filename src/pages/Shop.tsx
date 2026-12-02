@@ -1,15 +1,17 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { VinylCard } from "../components/VinylCard";
-import { artistBySlug, artists, formatNames, shopReleases } from "../data";
+import { useContent } from "../context/ContentContext";
+import { formatNames } from "../data";
 
 export function Shop() {
   const [params, setParams] = useSearchParams();
+  const { artists, artistBySlug, shopReleases } = useContent();
   const records = shopReleases();
   const roster = useMemo(() => {
     const slugs = new Set(records.map((release) => release.artistSlug));
     return artists.filter((artist) => slugs.has(artist.slug));
-  }, [records]);
+  }, [records, artists]);
 
   const selected = roster.some((artist) => artist.slug === params.get("artist"))
     ? params.get("artist")

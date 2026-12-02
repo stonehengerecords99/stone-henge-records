@@ -5,12 +5,16 @@ const services = [
   },
 ];
 
+import { useContent } from "../context/ContentContext";
+
 export function About() {
+  const { siteImages } = useContent();
+
   return (
     <main className="page about-page has-hero">
       <div className="artist-masthead">
         <div className="artist-masthead-bg" aria-hidden="true">
-          <img src="/images/about-hero.jpg?v=2" alt="" />
+          <img src={siteImages.aboutHero} alt="" />
         </div>
         <p className="page-kicker">The label</p>
         <h1 className="page-title">About</h1>

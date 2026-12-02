@@ -1,15 +1,11 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import { SocialLink, SpotifyIcon } from "../components/SocialIcons";
-import {
-  artistBySlug,
-  formatDate,
-  formatDuration,
-  formatNames,
-  releaseById,
-} from "../data";
+import { useContent } from "../context/ContentContext";
+import { formatDate, formatDuration, formatNames } from "../data";
 
 export function Release() {
   const { id } = useParams();
+  const { releaseById, artistBySlug } = useContent();
   const release = id ? releaseById(id) : undefined;
   const artist = release ? artistBySlug(release.artistSlug) : undefined;
 

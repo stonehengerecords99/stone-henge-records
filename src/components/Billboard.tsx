@@ -2,15 +2,11 @@ import { Link } from "react-router-dom";
 import { ShowStatus } from "./ShowStatus";
 import { VinylCard } from "./VinylCard";
 import { EarthVinyl } from "./EarthVinyl";
-import {
-  artistBySlug,
-  formatDateShort,
-  formatNames,
-  shopReleases,
-  shows,
-} from "../data";
+import { useContent } from "../context/ContentContext";
+import { formatDateShort, formatNames } from "../data";
 
 export function Billboard() {
+  const { artistBySlug, shopReleases, shows } = useContent();
   const records = shopReleases();
   const upcoming = [...shows].sort((a, b) => a.date.localeCompare(b.date));
 
